@@ -128,57 +128,5 @@
     "url": "https://www.bybit.eu/en-EU/learn/EUSOT2026",
     "description": "Free crypto trading competition for EEA participants. Squad and individual formats. No entry fees — registration is completely free.",
     "tags": ["Exchange", "Crypto", "EEA", "USDC"]
-  },
-  {
-    "id": "primex-demo",
-    "firm": "PrimeX Capital",
-    "type": "Broker",
-    "name": "Demo Account Competition",
-    "prize": "$5,000 withdrawable cash (top 30)",
-    "entry": "Free",
-    "startDate": "2026-12-01",
-    "endDate": "2026-12-31",
-    "url": "https://primexcapital.com/en/demo-account-competition",
-    "description": "Free demo account trading competition. Trade with zero deposit on a $1,000 demo account and compete for a share of $5,000 in cash prizes.",
-    "tags": ["Broker", "Monthly", "Demo", "Cash Prizes"]
-  },
-  {
-    "id": "gerchik-demo",
-    "firm": "Gerchik & Co",
-    "type": "Broker",
-    "name": "Demo Trading Contest 2026",
-    "prize": "$47,000 prize fund — 40 prizes ($1,000–$5,000)",
-    "entry": "Free",
-    "startDate": "2026-12-01",
-    "endDate": "2027-01-29",
-    "url": "https://new.gerchikco.com/en/contest/demo-trading-contest-2026",
-    "description": "Free 1.5-month demo trading contest. Participants get a $10,000 virtual account and trade under real market conditions for a real prize fund.",
-    "tags": ["Broker", "Demo", "Contest", "Cash Prizes"]
-  },
-  {
-    "id": "traders-trust-worldcup",
-    "firm": "Traders Trust",
-    "type": "Broker",
-    "name": "World Cup 2026 Trading Challenge",
-    "prize": "$1,250 total cash across 4 rounds ($25–$100 per round)",
-    "entry": "Free",
-    "startDate": "2026-12-01",
-    "endDate": "2027-01-31",
-    "url": "https://traders-trust.com/ja/promotions/worldcup",
-    "description": "Free knockout-style trading challenge on a live Classic MT4/MT5 account. Top 5 per round win cash prizes. No entry fee.",
-    "tags": ["Broker", "Tournament", "Forex", "Cash Prizes"]
-  },
-  {
-    "id": "wetrade-demo",
-    "firm": "WeTrade",
-    "type": "Broker",
-    "name": "Demo Trading Contest 2027",
-    "prize": "Cash prizes up to $5,000 every month",
-    "entry": "Free",
-    "startDate": "2027-01-01",
-    "endDate": "2027-12-31",
-    "url": "https://partners.gxmarkets.com/read/see-2026-wetrade-forex-demo-trading-contest",
-    "description": "Free monthly demo trading contest using virtual funds. Open to new and experienced traders. Compete for monthly cash payouts.",
-    "tags": ["Broker", "Monthly", "Demo", "Forex"]
   }
 ]
