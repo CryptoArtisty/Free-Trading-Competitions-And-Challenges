@@ -1,14 +1,6 @@
 /**
  * Free Trading Comps — strict HTTPS + TLS validation before render.
- *
- * Guarantees:
- *   1. Only https:// URLs are ever rendered.
- *   2. Every displayed link is probed with fetch(no-cors). If the browser
- *      rejects (invalid/expired cert, DNS failure, timeout, mixed content,
- *      redirect-to-http), the competition is hidden.
- *   3. Expired competitions are hidden automatically.
- *   4. Auto-discovery adds new competitions — but each discovered link is
- *      validated the same way before it is ever shown.
+ * Categories: Prop Firm, Exchange, Platform only.
  */
 
 const DATA_URL = "competitions.json";
@@ -79,7 +71,6 @@ function esc(str) {
 function typeBadgeClass(type) {
   if (type === "Prop Firm") return "type-badge prop-firm";
   if (type === "Exchange")  return "type-badge exchange";
-  if (type === "Broker")    return "type-badge broker";
   if (type === "Platform")  return "type-badge platform";
   return "type-badge";
 }
@@ -88,18 +79,9 @@ const linkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 // ─── STRICT link verification ────────────────────────────────────────────────
 
-/**
- * Returns true only if the URL is https:// and the browser can
- * establish a TLS connection to the host within the timeout.
- *
- * A rejected fetch here means the browser would show a certificate
- * warning (expired, wrong host, self-signed) OR the host is unreachable
- * (DNS failure, offline, mixed-content redirect).
- */
 async function verifyLink(url, timeoutMs = VERIFY_TIMEOUT_MS) {
   if (!url || typeof url !== "string") return false;
 
-  // Reject anything that isn't https — mixed content, http-only, etc.
   let parsed;
   try {
     parsed = new URL(url);
@@ -113,37 +95,30 @@ async function verifyLink(url, timeoutMs = VERIFY_TIMEOUT_MS) {
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     await fetch(url, {
       method: "HEAD",
-      mode: "no-cors",          // works cross-origin; still enforces TLS
+      mode: "no-cors",
       signal: controller.signal,
       cache: "no-store",
       credentials: "omit",
       redirect: "follow",
     });
     clearTimeout(timeoutId);
-    return true; // opaque response → TLS handshake succeeded
+    return true;
   } catch {
-    return false; // cert error, DNS failure, timeout, blocked redirect, …
+    return false;
   }
 }
 
-/**
- * Validate an array of competitions in parallel with progress reporting.
- * Returns only the ones whose links verified successfully.
- */
-async function verifyAll(comps, onProgress) {
-  let done = 0;
+async function verifyAll(comps) {
   const results = await Promise.all(
     comps.map(async (comp) => {
       const ok = await verifyLink(comp.url);
-      done++;
-      if (onProgress) onProgress(done, comps.length);
       return { comp, ok };
     })
   );
   return results.filter((r) => r.ok).map((r) => r.comp);
 }
 
-// ─── Auto-discovery ─────────────────────────────────────────────────────────
+// ─── Auto-discovery (no Broker source) ─────────────────────────────────────
 
 const DISCOVERY_SOURCES = [
   { name: "FundedNext",    type: "Prop Firm", url: "https://fundednext.com/competition",                                    defaultTags: ["Prop Firm", "Monthly"] },
@@ -151,7 +126,6 @@ const DISCOVERY_SOURCES = [
   { name: "Blue Guardian", type: "Prop Firm", url: "https://blueguardian.com/blogs/blue-guardian-free-trading-competition", defaultTags: ["Prop Firm", "Monthly", "CFDs"] },
   { name: "FundedFast",    type: "Prop Firm", url: "https://fundedfast.com/trading-competition",                          defaultTags: ["Prop Firm", "Monthly"] },
   { name: "Bitget",        type: "Exchange",  url: "https://www.bitget.cloud/support/articles/12560603882780",             defaultTags: ["Exchange", "Crypto", "Demo"] },
-  { name: "Traders Trust", type: "Broker",    url: "https://traders-trust.com/ja/promotions/worldcup",                     defaultTags: ["Broker", "Tournament"] },
 ];
 
 async function discoverFromSource(source) {
@@ -195,7 +169,6 @@ async function discoverFromSource(source) {
         return;
       }
 
-      // https only — discovery is strict too
       if (!absolute.startsWith("https://")) return;
       if (seen.has(absolute)) return;
       seen.add(absolute);
@@ -242,7 +215,6 @@ async function runDiscovery() {
     const found = await discoverFromSource(source);
     allNew.push(...found);
   }
-  // Discovered links must pass the same TLS verification.
   return verifyAll(allNew);
 }
 
@@ -387,7 +359,6 @@ async function loadAndVerify({ showProgress = true } = {}) {
     ...cachedComps.filter(c => !staticComps.some(s => s.id === c.id)),
   ];
 
-  // 1. Drop anything expired or non-HTTPS before we even probe it.
   const candidates = merged.filter(isActive).filter(c => {
     try { return new URL(c.url).protocol === "https:"; }
     catch { return false; }
@@ -400,13 +371,11 @@ async function loadAndVerify({ showProgress = true } = {}) {
     return;
   }
 
-  // 2. Progressive UI: show a "verifying" placeholder.
   if (showProgress) {
     grid.innerHTML = `<p class="empty-state">Verifying ${candidates.length} link(s)…</p>`;
     setStatus(`Verifying ${candidates.length} link(s)…`);
   }
 
-  // 3. Probe every link in parallel. Failed probes never reach the grid.
   let done = 0;
   const results = await Promise.all(
     candidates.map(async (comp) => {
