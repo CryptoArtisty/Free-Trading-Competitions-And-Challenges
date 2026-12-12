@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Trading Competitions — Curated Prop Firm & Exchange Contests</title>
-  <meta name="description" content="A curated list of free trading competitions from reputable prop firms and exchanges. No entry fees. Expired contests are automatically removed." />
+  <meta name="description" content="A curated list of free trading competitions from reputable prop firms and exchanges. No entry fees. Expired contests are automatically removed. Links are validated before display." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,12 +22,11 @@
   </header>
 
   <main class="container">
-    <!-- Hero / stats -->
     <section class="hero">
       <h1>Trade free. Compete for funding.</h1>
       <p class="hero-sub">
         Every competition listed is <strong>100% free to enter</strong>. No deposits, no credit cards.
-        Expired and completed contests are automatically hidden.
+        Expired and completed contests are automatically hidden. Every link is validated before it appears.
       </p>
 
       <div class="stats-row" id="statsRow">
@@ -46,35 +45,40 @@
       </div>
     </section>
 
-    <!-- Controls -->
     <section class="controls">
       <div class="filter-group" id="typeFilters">
         <button class="filter-btn active" data-type="all">All</button>
         <button class="filter-btn" data-type="Prop Firm">Prop Firms</button>
         <button class="filter-btn" data-type="Exchange">Exchanges</button>
         <button class="filter-btn" data-type="Broker">Brokers</button>
+        <button class="filter-btn" data-type="Platform">Platforms</button>
       </div>
-      <input
-        type="search"
-        id="searchInput"
-        class="search-input"
-        placeholder="Search by firm, prize, or tag…"
-        aria-label="Search competitions"
-      />
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search by firm, prize, or tag…"
+          aria-label="Search competitions"
+        />
+        <button id="refreshBtn" class="refresh-btn" title="Check for new competitions">
+          ↻ Refresh
+        </button>
+      </div>
     </section>
 
-    <!-- Grid -->
+    <p id="status" class="status-line" hidden></p>
+
     <section>
       <div class="grid" id="competitionGrid"></div>
       <p class="empty-state" id="emptyState" hidden>No competitions match your filters right now.</p>
     </section>
 
-    <!-- Note -->
     <section class="note">
       <p>
         ⏳ <strong>How the list stays fresh:</strong> every card has an end date.
-        When a competition finishes, it is automatically removed from this page on your next visit.
-        All links go straight to the official source page.
+        When a competition finishes, it is automatically removed from this page.
+        Links are validated before display. Use the <strong>↻ Refresh</strong> button to run a fresh check and discovery pass.
       </p>
     </section>
   </main>
