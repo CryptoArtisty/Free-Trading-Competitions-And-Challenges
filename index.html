@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Trading Competitions — Curated Prop Firm & Exchange Contests</title>
+  <meta name="description" content="A curated list of free trading competitions from reputable prop firms and exchanges. No entry fees. Expired contests are automatically removed." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark">🏆</span>
+        <span class="brand-name">Free Trading Comps</span>
+      </div>
+      <p class="header-tagline">Curated free contests from trusted prop firms &amp; exchanges</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / stats -->
+    <section class="hero">
+      <h1>Trade free. Compete for funding.</h1>
+      <p class="hero-sub">
+        Every competition listed is <strong>100% free to enter</strong>. No deposits, no credit cards.
+        Expired and completed contests are automatically hidden.
+      </p>
+
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card">
+          <span class="stat-value" id="activeCount">—</span>
+          <span class="stat-label">Active competitions</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="firmCount">—</span>
+          <span class="stat-label">Firms &amp; exchanges</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="freeCount">—</span>
+          <span class="stat-label">Entry fee</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <div class="filter-group" id="typeFilters">
+        <button class="filter-btn active" data-type="all">All</button>
+        <button class="filter-btn" data-type="Prop Firm">Prop Firms</button>
+        <button class="filter-btn" data-type="Exchange">Exchanges</button>
+        <button class="filter-btn" data-type="Broker">Brokers</button>
+      </div>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search by firm, prize, or tag…"
+        aria-label="Search competitions"
+      />
+    </section>
+
+    <!-- Grid -->
+    <section>
+      <div class="grid" id="competitionGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>No competitions match your filters right now.</p>
+    </section>
+
+    <!-- Note -->
+    <section class="note">
+      <p>
+        ⏳ <strong>How the list stays fresh:</strong> every card has an end date.
+        When a competition finishes, it is automatically removed from this page on your next visit.
+        All links go straight to the official source page.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Built for traders who want a fair shot — no pay-to-enter contests.</p>
+      <p class="footer-small">
+        Data curated from official prop firm and exchange pages.
+        Always verify rules and dates on the source site before entering.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
