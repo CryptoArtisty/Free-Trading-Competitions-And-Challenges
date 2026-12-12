@@ -1,6 +1,6 @@
 /**
  * Free Trading Comps — client-side renderer with:
- *   1. Link validation before rendering
+ *   1. Link validation ONLY for auto-discovered competitions
  *   2. Auto-discovery of new competitions from source pages
  *   3. Automatic removal of expired contests
  *   4. Search & type filtering
@@ -9,7 +9,8 @@
 const DATA_URL = "competitions.json";
 const CACHE_KEY = "ftc_discovered_cache";
 const LAST_DISCOVERY_KEY = "ftc_last_discovery";
-const DISCOVERY_COOLDOWN_MS = 1000 * 60 * 60 * 6; // 6 hours between auto‑discoveries
+const DISCOVERY_COOLDOWN_MS = 1000 * 60 * 60 * 6; // 6 hours
+const VALIDATION_TIMEOUT_MS = 5000;               // 5 s per link
 
 // ─── DOM refs ────────────────────────────────────────────────────────────────
 const grid = document.getElementById("competitionGrid");
@@ -79,27 +80,26 @@ function typeBadgeClass(type) {
 
 const linkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
 
-// ─── Link validation ────────────────────────────────────────────────────────
+// ─── Link validation (only for discovered entries) ──────────────────────────
 
 /**
  * Validate a URL by attempting a HEAD request.
- * Uses `mode: "no-cors"` for cross‑origin requests to avoid CORS errors.
- * A rejected promise means the link is unreachable.
+ * Uses `mode: "no-cors"` and a short timeout.
  */
 async function validateUrl(url) {
   if (!url || !url.startsWith("http")) return false;
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 s timeout
-    const res = await fetch(url, {
+    const timeoutId = setTimeout(() => controller.abort(), VALIDATION_TIMEOUT_MS);
+    await fetch(url, {
       method: "HEAD",
       mode: "no-cors",
       signal: controller.signal,
       cache: "no-store",
     });
     clearTimeout(timeoutId);
-    // In no-cors mode the response is opaque, but a successful network
-    // round‑trip means the host is reachable.
+    // In no-cors mode the response is opaque, but a successful
+    // round-trip means the host is reachable.
     return true;
   } catch {
     return false;
@@ -107,13 +107,13 @@ async function validateUrl(url) {
 }
 
 /**
- * Filter an array of competitions down to those whose `url` validates.
- * Runs validations in parallel (max 5 at a time to avoid hammering hosts).
+ * Filter only DISCOVERED competitions through validation.
+ * Static (curated) competitions are returned as-is.
  */
-async function filterValidCompetitions(comps) {
+async function filterDiscoveredCompetitions(comps) {
   const results = [];
   const queue = [...comps];
-  const concurrency = 5;
+  const concurrency = 3; // lower concurrency keeps the page responsive
 
   async function worker() {
     while (queue.length) {
@@ -130,14 +130,8 @@ async function filterValidCompetitions(comps) {
   return results;
 }
 
-// ─── Auto‑discovery ─────────────────────────────────────────────────────────
+// ─── Auto-discovery ─────────────────────────────────────────────────────────
 
-/**
- * Source definitions for auto‑discovery.
- * Each entry describes a page to scrape for new competition links.
- * The parser is intentionally generic: it looks for <a> tags whose text
- * or href contains keywords like "competition", "contest", "tournament".
- */
 const DISCOVERY_SOURCES = [
   {
     name: "FundedNext",
@@ -177,15 +171,10 @@ const DISCOVERY_SOURCES = [
   },
 ];
 
-/**
- * Attempt to fetch a source page and extract competition‑like links.
- * Returns an array of partial competition objects.
- * If CORS blocks the fetch, the function silently returns an empty array.
- */
 async function discoverFromSource(source) {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(source.url, {
       signal: controller.signal,
       mode: "cors",
@@ -207,7 +196,6 @@ async function discoverFromSource(source) {
       const text = (a.textContent || "").trim();
 
       if (!href || !text) return;
-      // Skip anchors, mailto, etc.
       if (href.startsWith("#") || href.startsWith("mailto:")) return;
 
       const lower = (text + " " + href).toLowerCase();
@@ -220,7 +208,6 @@ async function discoverFromSource(source) {
 
       if (!isCompetition) return;
 
-      // Resolve relative URLs
       let absolute;
       try {
         absolute = new URL(href, source.url).href;
@@ -231,10 +218,8 @@ async function discoverFromSource(source) {
       if (seen.has(absolute)) return;
       seen.add(absolute);
 
-      // Avoid linking back to the same source page
       if (absolute === source.url) return;
 
-      // Try to guess dates from text (simple heuristic)
       const now = new Date();
       const monthNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
       let startDate = null;
@@ -271,10 +256,6 @@ async function discoverFromSource(source) {
   }
 }
 
-/**
- * Run auto‑discovery across all sources, validate links, and return
- * a de‑duplicated array of new competitions.
- */
 async function runDiscovery() {
   const allNew = [];
 
@@ -283,15 +264,13 @@ async function runDiscovery() {
     allNew.push(...found);
   }
 
-  // Validate discovered links before accepting them
-  const valid = await filterValidCompetitions(allNew);
+  // Validate only the newly discovered links
+  const valid = await filterDiscoveredCompetitions(allNew);
   return valid;
 }
 
-/**
- * Persist discovered competitions in localStorage so they survive
- * page reloads, and merge them with the static list.
- */
+// ─── Persistence ────────────────────────────────────────────────────────────
+
 function loadDiscoveredCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -329,7 +308,7 @@ function markDiscoveryDone() {
   }
 }
 
-// ─── Rendering ───────────────────────────────────────────────────────────────
+// ─── Rendering ──────────────────────────────────────────────────────────────
 
 function renderCard(comp) {
   const days = daysLeft(comp);
@@ -405,11 +384,7 @@ function render() {
 
   grid.innerHTML = active.map(renderCard).join("");
 
-  if (active.length === 0) {
-    emptyState.hidden = false;
-  } else {
-    emptyState.hidden = true;
-  }
+  emptyState.hidden = active.length > 0;
 
   activeCountEl.textContent = active.length;
   const uniqueFirms = new Set(active.map(c => c.firm));
@@ -428,7 +403,7 @@ function setStatus(msg, isError = false) {
     clearTimeout(setStatus._timer);
     setStatus._timer = setTimeout(() => {
       statusEl.hidden = true;
-    }, 6000);
+    }, 5000);
   }
 }
 
@@ -436,12 +411,12 @@ function setStatus(msg, isError = false) {
 
 async function init() {
   try {
-    // 1. Load static competitions
+    // 1. Load static competitions (these are trusted and NOT validated)
     const res = await fetch(DATA_URL, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const staticComps = await res.json();
 
-    // 2. Load any previously discovered competitions
+    // 2. Load previously discovered competitions
     const cachedComps = loadDiscoveredCache();
 
     // 3. Merge (static wins on duplicate IDs)
@@ -450,11 +425,12 @@ async function init() {
       ...cachedComps.filter(c => !staticComps.some(s => s.id === c.id)),
     ];
 
-    // 4. Validate all links (parallel, 5 at a time)
-    setStatus("Checking links…");
-    allCompetitions = await filterValidCompetitions(merged);
+    // 4. Use merged list immediately — no blocking validation for static items
+    allCompetitions = merged;
+    render();                     // ← page is usable right away
+    setStatus("");                // clear the "Checking links…" line
 
-    // 5. Run auto‑discovery if cooldown has elapsed
+    // 5. Auto-discovery runs in the background (only discovered links validated)
     if (shouldRunDiscovery()) {
       setStatus("Looking for new competitions…");
       const discovered = await runDiscovery();
@@ -464,11 +440,9 @@ async function init() {
         const newOnes = discovered.filter(c => !existingIds.has(c.id));
         if (newOnes.length) {
           allCompetitions = [...allCompetitions, ...newOnes];
-          saveDiscoveredCache([
-            ...loadDiscoveredCache(),
-            ...newOnes,
-          ]);
+          saveDiscoveredCache([...loadDiscoveredCache(), ...newOnes]);
           setStatus(`Added ${newOnes.length} new competition(s).`);
+          render();               // re-render with new items
         } else {
           setStatus("No new competitions found.");
         }
@@ -477,9 +451,6 @@ async function init() {
       }
       markDiscoveryDone();
     }
-
-    // 6. Final render
-    render();
   } catch (err) {
     console.error("Failed to load competitions:", err);
     grid.innerHTML = `<p class="empty-state">Unable to load competitions. Please try again later.</p>`;
@@ -518,12 +489,14 @@ refreshBtn.addEventListener("click", async () => {
       ...cachedComps.filter(c => !staticComps.some(s => s.id === c.id)),
     ];
 
-    setStatus("Checking links…");
-    allCompetitions = await filterValidCompetitions(merged);
+    // Static items are trusted — no validation
+    allCompetitions = merged;
+    render();
+    setStatus("Checking for new competitions…");
 
     // Force a fresh discovery on manual refresh
-    setStatus("Looking for new competitions…");
     const discovered = await runDiscovery();
+
     if (discovered.length) {
       const existingIds = new Set(allCompetitions.map(c => c.id));
       const newOnes = discovered.filter(c => !existingIds.has(c.id));
@@ -537,6 +510,7 @@ refreshBtn.addEventListener("click", async () => {
     } else {
       setStatus("No new competitions found.");
     }
+
     markDiscoveryDone();
     render();
   } catch (err) {
