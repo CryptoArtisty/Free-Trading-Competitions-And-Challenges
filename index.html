@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Trading Competitions — Curated Prop Firm & Exchange Contests</title>
-  <meta name="description" content="A curated list of free trading competitions from reputable prop firms and exchanges. No entry fees. Expired contests are automatically removed. Links are validated before display." />
+  <meta name="description" content="A curated list of free trading competitions from reputable prop firms and exchanges. No entry fees. Every source link is certificate-verified before it appears. Expired contests are removed automatically." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,7 +26,9 @@
       <h1>Trade free. Compete for funding.</h1>
       <p class="hero-sub">
         Every competition listed is <strong>100% free to enter</strong>. No deposits, no credit cards.
-        Expired and completed contests are automatically hidden. Every link is validated before it appears.
+        Expired and completed contests are automatically hidden. Every source link is
+        <strong>HTTPS &amp; certificate‑verified</strong> before it is shown — if a host has an
+        invalid, expired, or self‑signed certificate, its card never appears.
       </p>
 
       <div class="stats-row" id="statsRow">
@@ -61,7 +63,7 @@
           placeholder="Search by firm, prize, or tag…"
           aria-label="Search competitions"
         />
-        <button id="refreshBtn" class="refresh-btn" title="Check for new competitions">
+        <button id="refreshBtn" class="refresh-btn" title="Re-verify links and check for new competitions">
           ↻ Refresh
         </button>
       </div>
@@ -76,9 +78,10 @@
 
     <section class="note">
       <p>
-        ⏳ <strong>How the list stays fresh:</strong> every card has an end date.
-        When a competition finishes, it is automatically removed from this page.
-        Links are validated before display. Use the <strong>↻ Refresh</strong> button to run a fresh check and discovery pass.
+        🔒 <strong>Safety first:</strong> every URL is probed with a browser‑level
+        <code>fetch(no‑cors)</code> before it is displayed. If the site’s TLS certificate is
+        invalid, expired, self‑signed, or if the host is unreachable, that competition is hidden.
+        Prefer a short accurate list over a long unsafe one.
       </p>
     </section>
   </main>
@@ -87,8 +90,8 @@
     <div class="container footer-inner">
       <p>Built for traders who want a fair shot — no pay-to-enter contests.</p>
       <p class="footer-small">
-        Data curated from official prop firm and exchange pages.
-        Always verify rules and dates on the source site before entering.
+        Data curated from official prop firm and exchange pages. Always verify rules and dates
+        on the source site before entering.
       </p>
     </div>
   </footer>
